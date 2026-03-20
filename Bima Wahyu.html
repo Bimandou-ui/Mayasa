@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mayasa - Konversi Sudut</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    html, body, .app-root {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    .app-root {
+      overflow-y: auto;
+    }
+
+    .gradient-bg {
+      background: linear-gradient(145deg, #dbeafe 0%, #eff6ff 40%, #ffffff 70%, #e0f2fe 100%);
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(147, 197, 253, 0.4);
+      box-shadow: 0 4px 24px rgba(59, 130, 246, 0.08), 0 1px 4px rgba(59, 130, 246, 0.06);
+    }
+
+    .input-field {
+      background: rgba(239, 246, 255, 0.8);
+      border: 1.5px solid #bfdbfe;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: #3b82f6;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+    }
+
+    .btn-convert {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .btn-convert:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.45);
+    }
+
+    .btn-convert:active {
+      transform: translateY(0px);
+    }
+
+    .result-box {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1.5px solid #93c5fd;
+    }
+
+    .header-bg {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #3b82f6 100%);
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .tab-active {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
+    }
+
+    .tab-inactive {
+      background: rgba(219, 234, 254, 0.5);
+      color: #3b82f6;
+    }
+
+    .tab-inactive:hover {
+      background: rgba(191, 219, 254, 0.7);
+    }
+
+    .icon-wrap {
+      background: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.1) 100%);
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    .divider {
+      background: linear-gradient(90deg, transparent, #bfdbfe, transparent);
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-in { animation: fadeInUp 0.5s ease forwards; }
+    .delay-1 { animation-delay: 0.1s; opacity: 0; }
+    .delay-2 { animation-delay: 0.2s; opacity: 0; }
+    .delay-3 { animation-delay: 0.3s; opacity: 0; }
+
+    .floating-dot {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.08;
+      background: #3b82f6;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div class="app-root gradient-bg w-full relative"><!-- Decorative dots -->
+   <div class="floating-dot w-64 h-64 top-10 -right-16"></div>
+   <div class="floating-dot w-40 h-40 top-1/2 -left-10"></div>
+   <div class="floating-dot w-24 h-24 bottom-20 right-1/4"></div><!-- Header -->
+   <header class="header-bg w-full relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 20% 50%, white 1px, transparent 1px), radial-gradient(circle at 80% 50%, white 1px, transparent 1px); background-size: 40px 40px;"></div>
+    <div class="max-w-2xl mx-auto px-6 py-8 relative z-10">
+     <div class="flex items-center gap-4">
+      <div class="icon-wrap w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0"><i data-lucide="compass" style="width:24px;height:24px;color:white;stroke-width:2;"></i>
+      </div>
+      <div>
+       <h1 id="app-title" class="text-3xl font-extrabold text-white tracking-tight leading-tight">Mayasa</h1>
+       <p id="app-subtitle" class="text-blue-200 text-sm font-medium mt-0.5">Konversi Sudut — DMS ↔ Desimal</p>
+      </div>
+      <div class="ml-auto"><span class="badge text-white text-xs font-semibold px-3 py-1 rounded-full">v1.0</span>
+      </div>
+     </div>
+    </div>
+   </header><!-- Tab Navigation -->
+   <div class="max-w-2xl mx-auto px-6 pt-6 animate-fade-in delay-1">
+    <div class="flex gap-2 p-1.5 bg-white/60 rounded-2xl border border-blue-100 backdrop-blur-sm"><button id="tab-dms" onclick="switchTab('dms')" class="tab-active flex-1 flex items-center justify-center gap-2 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-all duration-200"> <i data-lucide="arrow-right" style="width:14px;height:14px;stroke-width:2.5;"></i> DMS → Desimal </button> <button id="tab-dec" onclick="switchTab('dec')" class="tab-inactive flex-1 flex items-center justify-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl transition-all duration-200"> <i data-lucide="arrow-left" style="width:14px;height:14px;stroke-width:2.5;"></i> Desimal → DMS </button>
+    </div>
+   </div><!-- Main Content -->
+   <main class="max-w-2xl mx-auto px-6 py-6 flex flex-col gap-6"><!-- Panel: DMS → Desimal -->
+    <div id="panel-dms" class="animate-fade-in delay-2">
+     <div class="card rounded-3xl p-6"><!-- Card Header -->
+      <div class="flex items-center gap-3 mb-6">
+       <div class="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center"><i data-lucide="move-right" style="width:16px;height:16px;color:#2563eb;stroke-width:2.5;"></i>
+       </div>
+       <div>
+        <h2 id="dms-title" class="text-base font-bold text-blue-900">DMS → Desimal</h2>
+        <p class="text-xs text-blue-400 font-medium">Derajat, Menit, Detik ke Desimal</p>
+       </div>
+      </div><!-- Inputs -->
+      <div class="grid grid-cols-3 gap-3 mb-5">
+       <div class="flex flex-col gap-1.5"><label for="deg" class="text-xs font-semibold text-blue-600 uppercase tracking-wide">Derajat °</label> <input type="number" id="deg" placeholder="0" class="input-field w-full rounded-xl px-3 py-3 text-sm font-semibold text-blue-900 placeholder-blue-300 text-center">
+       </div>
+       <div class="flex flex-col gap-1.5"><label for="min" class="text-xs font-semibold text-blue-600 uppercase tracking-wide">Menit '</label> <input type="number" id="min" placeholder="0" class="input-field w-full rounded-xl px-3 py-3 text-sm font-semibold text-blue-900 placeholder-blue-300 text-center">
+       </div>
+       <div class="flex flex-col gap-1.5"><label for="sec" class="text-xs font-semibold text-blue-600 uppercase tracking-wide">Detik "</label> <input type="number" id="sec" placeholder="0" step="any" class="input-field w-full rounded-xl px-3 py-3 text-sm font-semibold text-blue-900 placeholder-blue-300 text-center">
+       </div>
+      </div><!-- Negative toggle -->
+      <div class="flex items-center gap-2 mb-5"><input type="checkbox" id="dms-negative" class="w-4 h-4 accent-blue-600 rounded cursor-pointer"> <label for="dms-negative" class="text-sm text-blue-700 font-medium cursor-pointer">Nilai negatif (selatan / barat)</label>
+      </div><!-- Button --> <button onclick="dmsToDecimal()" class="btn-convert w-full text-white font-bold py-3 rounded-2xl text-sm flex items-center justify-center gap-2"> <i data-lucide="calculator" style="width:16px;height:16px;stroke-width:2.5;"></i> Konversi Sekarang </button> <!-- Result -->
+      <div id="result-dms-wrap" class="hidden mt-5">
+       <div class="divider h-px mb-5"></div>
+       <div class="result-box rounded-2xl p-4">
+        <p class="text-xs font-semibold text-blue-500 uppercase tracking-wide mb-1">Hasil Konversi</p>
+        <p id="resultDecimal" class="text-2xl font-extrabold text-blue-700">-</p>
+       </div>
+      </div>
+     </div>
+    </div><!-- Panel: Desimal → DMS -->
+    <div id="panel-dec" class="animate-fade-in delay-3 hidden">
+     <div class="card rounded-3xl p-6"><!-- Card Header -->
+      <div class="flex items-center gap-3 mb-6">
+       <div class="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center"><i data-lucide="move-left" style="width:16px;height:16px;color:#2563eb;stroke-width:2.5;"></i>
+       </div>
+       <div>
+        <h2 id="decimal-title" class="text-base font-bold text-blue-900">Desimal → DMS</h2>
+        <p class="text-xs text-blue-400 font-medium">Derajat Desimal ke DMS</p>
+       </div>
+      </div><!-- Input -->
+      <div class="flex flex-col gap-1.5 mb-5"><label for="decimal" class="text-xs font-semibold text-blue-600 uppercase tracking-wide">Derajat Desimal</label> <input type="number" step="any" id="decimal" placeholder="Contoh: -6.917" class="input-field w-full rounded-xl px-4 py-3 text-sm font-semibold text-blue-900 placeholder-blue-300">
+      </div><!-- Button --> <button onclick="decimalToDms()" class="btn-convert w-full text-white font-bold py-3 rounded-2xl text-sm flex items-center justify-center gap-2"> <i data-lucide="calculator" style="width:16px;height:16px;stroke-width:2.5;"></i> Konversi Sekarang </button> <!-- Result -->
+      <div id="result-dec-wrap" class="hidden mt-5">
+       <div class="divider h-px mb-5"></div>
+       <div class="result-box rounded-2xl p-4">
+        <p class="text-xs font-semibold text-blue-500 uppercase tracking-wide mb-1">Hasil Konversi</p>
+        <p id="resultDms" class="text-2xl font-extrabold text-blue-700">-</p>
+       </div>
+      </div>
+     </div>
+    </div><!-- Info Card -->
+    <div class="card rounded-3xl p-5 animate-fade-in delay-3">
+     <div class="flex items-start gap-3">
+      <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="info" style="width:14px;height:14px;color:#3b82f6;stroke-width:2.5;"></i>
+      </div>
+      <div>
+       <p class="text-xs font-bold text-blue-800 mb-1">Rumus Konversi</p>
+       <p class="text-xs text-blue-500 leading-relaxed">Desimal = Derajat + (Menit ÷ 60) + (Detik ÷ 3600)</p>
+       <p class="text-xs text-blue-500 leading-relaxed mt-1">DMS = Pisahkan bagian bilangan bulat &amp; desimal secara bertahap</p>
+      </div>
+     </div>
+    </div>
+   </main><!-- Footer -->
+   <footer class="max-w-2xl mx-auto px-6 pb-6 text-center">
+    <p class="text-xs text-blue-300 font-medium">© 2026 Mayasa · Alat Konversi Sudut</p>
+   </footer>
+  </div>
+  <script>
+  // Tab switching
+  function switchTab(tab) {
+    const panelDms = document.getElementById('panel-dms');
+    const panelDec = document.getElementById('panel-dec');
+    const tabDms = document.getElementById('tab-dms');
+    const tabDec = document.getElementById('tab-dec');
+
+    if (tab === 'dms') {
+      panelDms.classList.remove('hidden');
+      panelDec.classList.add('hidden');
+      tabDms.className = 'tab-active flex-1 flex items-center justify-center gap-2 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-all duration-200';
+      tabDec.className = 'tab-inactive flex-1 flex items-center justify-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl transition-all duration-200';
+    } else {
+      panelDec.classList.remove('hidden');
+      panelDms.classList.add('hidden');
+      tabDec.className = 'tab-active flex-1 flex items-center justify-center gap-2 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition-all duration-200';
+      tabDms.className = 'tab-inactive flex-1 flex items-center justify-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl transition-all duration-200';
+    }
+    lucide.createIcons();
+  }
+
+  // DMS → Decimal
+  function dmsToDecimal() {
+    const d = parseFloat(document.getElementById("deg").value) || 0;
+    const m = parseFloat(document.getElementById("min").value) || 0;
+    const s = parseFloat(document.getElementById("sec").value) || 0;
+    const isNeg = document.getElementById("dms-negative").checked;
+
+    let result = Math.abs(d) + (m / 60) + (s / 3600);
+    if (isNeg) result = -result;
+
+    const wrap = document.getElementById('result-dms-wrap');
+    wrap.classList.remove('hidden');
+    document.getElementById("resultDecimal").textContent = result.toFixed(8) + "°";
+  }
+
+  // Decimal → DMS
+  function decimalToDms() {
+    const decimal = parseFloat(document.getElementById("decimal").value);
+    if (isNaN(decimal)) return;
+
+    const sign = decimal < 0 ? -1 : 1;
+    const abs = Math.abs(decimal);
+
+    const d = Math.floor(abs);
+    const mFull = (abs - d) * 60;
+    const m = Math.floor(mFull);
+    const s = ((mFull - m) * 60).toFixed(3);
+
+    const signSymbol = sign < 0 ? '-' : '';
+
+    const wrap = document.getElementById('result-dec-wrap');
+    wrap.classList.remove('hidden');
+    document.getElementById("resultDms").textContent =
+      `${signSymbol}${d}° ${m}' ${s}"`;
+  }
+
+  // Allow Enter key to trigger conversion
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      const dmsVisible = !document.getElementById('panel-dms').classList.contains('hidden');
+      if (dmsVisible) {
+        dmsToDecimal();
+      } else {
+        decimalToDms();
+      }
+    }
+  });
+
+  // Element SDK initialization
+  const defaultConfig = {
+    app_title: 'Mayasa',
+    app_subtitle: 'Konversi Sudut — DMS ↔ Desimal',
+    dms_title: 'DMS → Desimal',
+    decimal_title: 'Desimal → DMS'
+  };
+
+  window.elementSdk && window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => {
+      document.getElementById('app-title').textContent = config.app_title || defaultConfig.app_title;
+      document.getElementById('app-subtitle').textContent = config.app_subtitle || defaultConfig.app_subtitle;
+      document.getElementById('dms-title').textContent = config.dms_title || defaultConfig.dms_title;
+      document.getElementById('decimal-title').textContent = config.decimal_title || defaultConfig.decimal_title;
+    },
+    mapToCapabilities: (config) => ({
+      recolorables: [],
+      borderables: [],
+      fontEditable: undefined,
+      fontSizeable: undefined
+    }),
+    mapToEditPanelValues: (config) => new Map([
+      ['app_title', config.app_title || defaultConfig.app_title],
+      ['app_subtitle', config.app_subtitle || defaultConfig.app_subtitle],
+      ['dms_title', config.dms_title || defaultConfig.dms_title],
+      ['decimal_title', config.decimal_title || defaultConfig.decimal_title]
+    ])
+  });
+
+  lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9df509b9d3575f4b',t:'MTc3NDAxMzA3NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
